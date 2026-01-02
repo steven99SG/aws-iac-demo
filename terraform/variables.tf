@@ -31,6 +31,30 @@ variable "tags" {
   default = { "ManagedBy" = "terraform" }
 }
 
+# Security module variables
+variable "enable_aws_config" {
+  type    = bool
+  default = false
+}
+
+variable "config_s3_bucket_name" {
+  type    = string
+  default = ""
+  description = "S3 bucket name for AWS Config delivery. Required if enable_aws_config=true."
+}
+
+variable "enable_securityhub_org" {
+  type    = bool
+  default = false
+  description = "Set to true to configure an organization admin for Security Hub (run from management account)."
+}
+
+variable "securityhub_admin_account_id" {
+  type    = string
+  default = ""
+  description = "Account ID of the Security Hub admin (management) account, if using org-wide Security Hub."
+}
+
 variable "enable_dx" {
   type        = bool
   default     = false

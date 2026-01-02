@@ -150,4 +150,9 @@ module "security" {
   providers = { aws = aws }
   enable_guardduty = true
   enable_securityhub = true
+
+  enable_aws_config = var.enable_aws_config
+  config_s3_bucket_name = var.config_s3_bucket_name
+  enable_securityhub_org = var.enable_securityhub_org
+  securityhub_admin_account_id = var.securityhub_admin_account_id
 }
