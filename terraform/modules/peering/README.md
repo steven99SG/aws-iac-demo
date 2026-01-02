@@ -1,0 +1,1 @@
+This module is intentionally left light: the root `main.tf` creates the TGW peering and VPC peering attachments as examples. Use this module to add more advanced acceptance logic if you like.
