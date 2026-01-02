@@ -88,6 +88,32 @@ resource "aws_ec2_transit_gateway_peering_attachment_accepter" "hk_accept" {
   transit_gateway_attachment_id = aws_ec2_transit_gateway_peering_attachment.sg_hk.id
 }
 
+# TGW routes to forward traffic to the peering attachment
+resource "aws_ec2_transit_gateway_route" "sg_to_hk" {
+  transit_gateway_route_table_id = module.tgw_sg.route_table_id
+  destination_cidr_block = module.vpc_hk.vpc_cidr
+  transit_gateway_attachment_id = aws_ec2_transit_gateway_peering_attachment.sg_hk.id
+}
+
+resource "aws_ec2_transit_gateway_route" "hk_to_sg" {
+  provider = aws.hk
+  transit_gateway_route_table_id = module.tgw_hk.route_table_id
+  destination_cidr_block = module.vpc_sg.vpc_cidr
+  transit_gateway_attachment_id = aws_ec2_transit_gateway_peering_attachment.sg_hk.id
+}
+
+# Propagate the peering attachment into each TGW route table so propagated routes are visible
+resource "aws_ec2_transit_gateway_route_table_propagation" "sg_peer_propagation" {
+  transit_gateway_attachment_id = aws_ec2_transit_gateway_peering_attachment.sg_hk.id
+  transit_gateway_route_table_id = module.tgw_sg.route_table_id
+}
+
+resource "aws_ec2_transit_gateway_route_table_propagation" "hk_peer_propagation" {
+  provider = aws.hk
+  transit_gateway_attachment_id = aws_ec2_transit_gateway_peering_attachment.sg_hk.id
+  transit_gateway_route_table_id = module.tgw_hk.route_table_id
+}
+
 # VPC peering between SG and HK
 resource "aws_vpc_peering_connection" "sg_hk" {
   vpc_id        = module.vpc_sg.vpc_id
@@ -96,7 +122,6 @@ resource "aws_vpc_peering_connection" "sg_hk" {
   peer_owner_id = data.aws_caller_identity.current.account_id
   auto_accept   = false
   tags = { Name = "vpc-peering-sg-hk" }
-}
 
 resource "aws_vpc_peering_connection_accepter" "hk_accept" {
   provider = aws.hk
