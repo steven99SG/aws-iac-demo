@@ -38,6 +38,41 @@ module "tgw_hk" {
   subnet_ids = module.vpc_hk.public_subnet_ids
 }
 
+# Direct Connect placeholder (uncomment and set variables when ready)
+# Note: provide `dx_gateway_id` and `dx_gateway_owner_account_id` in `terraform.tfvars` and set
+# `enable_dx = true` to create these association resources. Review AWS docs before applying.
+#
+# resource "aws_dx_gateway_association" "sg_to_dx" {
+#   count = var.enable_dx ? 1 : 0
+#   dx_gateway_id = var.dx_gateway_id
+#   associated_gateway_id = module.tgw_sg.tgw_id
+#   associated_gateway_owner_account_id = var.dx_gateway_owner_account_id
+#   associated_gateway_type = "transitGateway"
+# }
+#
+# resource "aws_dx_gateway_association" "hk_to_dx" {
+#   count = var.enable_dx ? 1 : 0
+#   provider = aws.hk
+#   dx_gateway_id = var.dx_gateway_id
+#   associated_gateway_id = module.tgw_hk.tgw_id
+#   associated_gateway_owner_account_id = var.dx_gateway_owner_account_id
+#   associated_gateway_type = "transitGateway"
+# }
+
+# Routes from VPC route tables to their regional TGWs to reach the remote VPC CIDRs
+resource "aws_route" "sg_to_hk_via_tgw" {
+  route_table_id = module.vpc_sg.public_route_table_id
+  destination_cidr_block = var.hk_vpc_cidr
+  transit_gateway_id = module.tgw_sg.tgw_id
+}
+
+resource "aws_route" "hk_to_sg_via_tgw" {
+  provider = aws.hk
+  route_table_id = module.vpc_hk.public_route_table_id
+  destination_cidr_block = var.sg_vpc_cidr
+  transit_gateway_id = module.tgw_hk.tgw_id
+}
+
 # Transit Gateway peering attachment (created in SG and accepted in HK)
 resource "aws_ec2_transit_gateway_peering_attachment" "sg_hk" {
   transit_gateway_id   = module.tgw_sg.tgw_id

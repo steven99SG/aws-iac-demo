@@ -12,4 +12,7 @@ How to use:
 
 Notes:
 - Replace the DX/Gateway placeholders with your real DX IDs and owner account info.
+- To associate a Direct Connect Gateway with the transit gateways, set `enable_dx = true` and
+  provide `dx_gateway_id` and `dx_gateway_owner_account_id` in `terraform.tfvars`. The repo includes
+  commented example resources in `main.tf` for guidance.
 - This is a template: review all resources and IAM permissions before running in prod.
