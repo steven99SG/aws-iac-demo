@@ -122,6 +122,21 @@ resource "aws_vpc_peering_connection" "sg_hk" {
   peer_owner_id = data.aws_caller_identity.current.account_id
   auto_accept   = false
   tags = { Name = "vpc-peering-sg-hk" }
+}
+
+# Routes for VPC peering (SG <-> HK)
+resource "aws_route" "sg_to_hk_peering" {
+  route_table_id = module.vpc_sg.public_route_table_id
+  destination_cidr_block = module.vpc_hk.vpc_cidr
+  vpc_peering_connection_id = aws_vpc_peering_connection.sg_hk.id
+}
+
+resource "aws_route" "hk_to_sg_peering" {
+  provider = aws.hk
+  route_table_id = module.vpc_hk.public_route_table_id
+  destination_cidr_block = module.vpc_sg.vpc_cidr
+  vpc_peering_connection_id = aws_vpc_peering_connection.sg_hk.id
+}
 
 resource "aws_vpc_peering_connection_accepter" "hk_accept" {
   provider = aws.hk
